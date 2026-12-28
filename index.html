@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Hoard — juegos gratis y biblioteca</title>
+  <meta name="description" content="Hoard: los juegos gratis de Epic y tu biblioteca de Epic y Steam, con buscador, filtros y el estado de cada juego. Se actualiza solo todos los días.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b0b0f'/%3E%3Cpath d='M18 4 8 18h6l-1 10 11-15h-7l1-9z' fill='%237c5cff'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="assets/estilos.css">
+</head>
+<body>
+
+  <header class="cabecera">
+    <h1>Hoard</h1>
+    <p class="lema">Tus juegos gratis y tu biblioteca</p>
+    <p class="resumen" id="resumen">Cargando…</p>
+
+    <nav class="pestanias" role="tablist" aria-label="Secciones">
+      <button type="button" role="tab" id="tab-gratis" data-pestania="gratis"
+              aria-selected="true" aria-controls="panel-gratis">Juegos gratis</button>
+      <button type="button" role="tab" id="tab-biblioteca" data-pestania="biblioteca"
+              aria-selected="false" aria-controls="panel-biblioteca">Biblioteca</button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- ================= PESTAÑA JUEGOS GRATIS ================= -->
+    <section id="panel-gratis" role="tabpanel" aria-labelledby="tab-gratis">
+
+      <div class="panel__arriba">
+        <div class="buscador">
+          <svg class="buscador__icono" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <circle cx="11" cy="11" r="7"></circle>
+            <path d="m16.5 16.5 4 4"></path>
+          </svg>
+          <input id="buscador" type="search" placeholder="Buscar por nombre" autocomplete="off"
+                 spellcheck="false" aria-label="Buscar juegos gratis por nombre">
+        </div>
+
+        <div class="filtros">
+          <div class="grupo" role="group" aria-label="Oferta">
+            <button class="chip" type="button" data-oferta="todos" aria-pressed="true">Todos</button>
+            <button class="chip" type="button" data-oferta="actual" aria-pressed="false">Ahora</button>
+            <button class="chip" type="button" data-oferta="proximo" aria-pressed="false">Próximos</button>
+            <button class="limpiar" type="button" id="limpiar" hidden>Limpiar</button>
+          </div>
+
+          <div class="filtros__selects">
+            <select id="precio" aria-label="Precio original" hidden>
+              <option value="">Cualquier precio</option>
+              <option value="0-10">Hasta US$ 10</option>
+              <option value="10-20">US$ 10 a 20</option>
+              <option value="20-">Más de US$ 20</option>
+            </select>
+
+            <select id="biblioteca" aria-label="¿Ya lo tenés?" hidden>
+              <option value="todas">Toda la biblioteca</option>
+              <option value="falta">Te falta reclamar</option>
+              <option value="tiene">Ya lo tenés</option>
+            </select>
+
+            <select id="miEstado" aria-label="Estado del juego">
+              <option value="todos">Todos los estados</option>
+            </select>
+
+            <select id="orden" aria-label="Ordenar por">
+              <option value="cuenta">Terminan antes</option>
+              <option value="precio">Precio original</option>
+              <option value="az">Nombre A–Z</option>
+            </select>
+          </div>
+        </div>
+
+        <p class="aviso" id="avisoBiblioteca" hidden>
+          <span>Para ver cuáles de estos juegos ya tenés, cargá tu biblioteca.</span>
+          <button type="button" class="aviso__boton" id="irBiblioteca">Ir a Biblioteca</button>
+        </p>
+      </div>
+
+      <div class="barra">
+        <p class="contador" id="contador"></p>
+        <div class="acciones">
+          <button type="button" data-exportar title="Guardar tu biblioteca y tus estados en un archivo">Exportar</button>
+          <button type="button" data-importar title="Cargar tu biblioteca (library.json) o un respaldo">Importar</button>
+        </div>
+      </div>
+
+      <div class="grilla" id="grilla"></div>
+      <p class="vacio" id="vacio" hidden>No hay juegos que coincidan con lo que buscás.</p>
+    </section>
+
+    <!-- ================= PESTAÑA BIBLIOTECA ================= -->
+    <section id="panel-biblioteca" role="tabpanel" aria-labelledby="tab-biblioteca" hidden>
+
+      <div class="panel__arriba" id="arribaBiblioteca">
+        <div class="buscador">
+          <svg class="buscador__icono" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <circle cx="11" cy="11" r="7"></circle>
+            <path d="m16.5 16.5 4 4"></path>
+          </svg>
+          <input id="buscadorBiblio" type="search" placeholder="Buscar en tu biblioteca" autocomplete="off"
+                 spellcheck="false" aria-label="Buscar en tu biblioteca">
+        </div>
+
+        <div class="filtros">
+          <div class="grupo">
+            <select id="miEstadoBiblio" aria-label="Estado del juego">
+              <option value="todos">Todos los estados</option>
+            </select>
+
+            <select id="generoBiblio" aria-label="Género" hidden></select>
+
+            <select id="plataformaBiblio" aria-label="Plataforma" hidden>
+              <option value="">Todas las plataformas</option>
+            </select>
+
+            <select id="ordenBiblio" aria-label="Ordenar por">
+              <option value="az">Nombre A–Z</option>
+              <option value="estado">Estado</option>
+            </select>
+
+            <button class="limpiar" type="button" id="limpiarBiblio" hidden>Limpiar</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="barra" id="barraBiblioteca">
+        <p class="contador" id="contadorBiblio"></p>
+        <div class="acciones">
+          <button type="button" data-exportar title="Guardar tu biblioteca y tus estados en un archivo">Exportar</button>
+          <button type="button" data-importar title="Cargar tu biblioteca (library.json) o un respaldo">Importar</button>
+        </div>
+      </div>
+
+      <p class="aviso-import" id="avisoImport" hidden role="status"></p>
+
+      <p class="nota" id="notaBiblioteca">Los estados se comparten entre dispositivos: lo que marques en el celular
+        aparece en la PC. La lista de juegos sale del archivo del repo; tu copia importada queda en este dispositivo.</p>
+
+      <div class="grilla grilla--biblioteca" id="grillaBiblio"></div>
+      <p class="vacio" id="vacioBiblio" hidden>No hay juegos que coincidan con lo que buscás.</p>
+
+      <div class="panel-vacio" id="bibliotecaVacia" hidden>
+        <h2>Todavía no cargaste tu biblioteca</h2>
+        <p>Se arma en la PC con
+          <a href="https://github.com/derrod/legendary" target="_blank" rel="noopener">Legendary</a>, en dos pasos:</p>
+        <ol>
+          <li><code>legendary list --csv &gt; biblioteca.csv</code></li>
+          <li><code>node scripts/legendary-a-library.mjs biblioteca.csv</code></li>
+        </ol>
+        <p>El segundo paso le busca a cada juego la portada y las etiquetas en el catálogo de Epic,
+          así que con 500 juegos tarda unos minutos (después no los vuelve a pedir).</p>
+        <p>Cuando lo tengas, subí <code>data/library.json</code> y <code>data/library.js</code> al repo: la página
+          los lee sola y tu lista se ve desde cualquier celular o PC. Ojo que el repo es público, así que
+          cualquiera con el link puede verla (es lo que permite que tus amigos usen la página).</p>
+        <p>Si querés usar tu propia lista en este dispositivo, sin tocar la del repo, elegí el archivo acá:</p>
+        <p><button type="button" class="boton-importar" data-importar>Importar mi biblioteca</button></p>
+        <p>Queda guardada solo en este dispositivo y tiene prioridad sobre la del repo.
+          Los estados también quedan acá y no se suben a ningún lado.</p>
+        <p>Mientras tanto, en Juegos gratis no se puede marcar cuáles ya tenés.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="pie">
+    <p id="pie"></p>
+    <p class="pie__sync" id="estadoSync" data-estado="inicio" role="status"></p>
+  </footer>
+
+  <!-- Menú de estado (uno solo para todas las tarjetas) -->
+  <div class="menu" id="menu" role="menu" aria-label="Estado del juego" data-abierto="false"></div>
+
+  <!-- Archivo para importar (library.json o un respaldo): lo usan los dos botones Importar -->
+  <input type="file" id="archivoEstados" accept="application/json,.json" hidden>
+
+  <!-- Los datos: data/games.js funciona abriendo el archivo con doble clic (file://).
+       data/games.json es el mismo contenido, para quien prefiera leer el JSON. -->
+  <script src="data/games.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>

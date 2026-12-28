@@ -1,0 +1,21 @@
+{
+  "generado": "2026-12-22T16:58:00.000Z",
+  "origen": "legendary list --csv + catálogo de Epic",
+  "total": 2,
+  "juegos": [
+    {
+      "titulo": "Control",
+      "imagen": "https://cdn2.unrealengine.com/Diesel%2Fproduct%2Fcalluna%2Fhome%2FControl_Store_Portrait_Promo_1280x1420-1280x1420-a3a4c54d0b18f04ac52fc0421c04795909d932f8.jpg",
+      "etiquetas": ["ACTION", "SUPERNATURAL", "ADVENTURE"],
+      "desarrollador": "Remedy Entertainment",
+      "slug": "control"
+    },
+    {
+      "titulo": "Hades",
+      "imagen": "https://cdn2.unrealengine.com/hades-portrait-promo-01-1280x1420-983740828.png",
+      "etiquetas": ["ACTION", "RPG", "ROGUE_LITE"],
+      "desarrollador": "Supergiant Games",
+      "slug": "hades"
+    }
+  ]
+}

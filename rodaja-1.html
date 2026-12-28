@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Hoard - juegos gratis</title>
+  <meta name="description" content="Los juegos gratis de Epic de esta semana y los que vienen, en una sola pagina.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b0b0f'/%3E%3Cpath d='M18 4 8 18h6l-1 10 11-15h-7l1-9z' fill='%237c5cff'/%3E%3C/svg%3E">
+  <style>
+    :root {
+      --fondo: #0b0b0f;
+      --panel: #14141b;
+      --panel-alto: #1b1b24;
+      --texto: #ececf3;
+      --texto-suave: #9a9aab;
+      --acento: #7c5cff;
+      --verde: #3ddc97;
+      --borde: #26262f;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--fondo);
+      color: var(--texto);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.4;
+    }
+    .cabecera {
+      padding: 28px 20px 14px;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+    .cabecera h1 {
+      margin: 0;
+      font-size: 2rem;
+      letter-spacing: -0.02em;
+    }
+    .lema {
+      margin: 2px 0 10px;
+      color: var(--texto-suave);
+      font-size: 0.95rem;
+    }
+    .resumen {
+      margin: 0;
+      color: var(--texto-suave);
+      font-size: 0.85rem;
+      font-variant-numeric: tabular-nums;
+    }
+    .grilla {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 10px 20px 40px;
+      display: grid;
+      gap: 16px;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      align-items: start;
+    }
+    @media (min-width: 700px) {
+      .grilla { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); }
+    }
+    .tarjeta {
+      background: var(--panel);
+      border: 1px solid var(--borde);
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .tarjeta--proxima { opacity: 0.85; }
+    .tarjeta__portada {
+      display: block;
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      object-fit: cover;
+      background: var(--panel-alto);
+    }
+    .tarjeta__portada--vacia { height: 100%; }
+    .tarjeta__cuerpo {
+      padding: 10px 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .tarjeta__titulo {
+      margin: 0;
+      font-size: 0.95rem;
+      line-height: 1.25;
+    }
+    .tarjeta__cuando {
+      margin: 0;
+      color: var(--texto-suave);
+      font-size: 0.8rem;
+    }
+    .tarjeta__pie {
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 0.78rem;
+    }
+    .precio {
+      color: var(--texto-suave);
+      text-decoration: line-through;
+    }
+    .precio--gratis {
+      color: var(--texto);
+      text-decoration: none;
+    }
+    .marca {
+      color: var(--verde);
+      font-weight: 600;
+    }
+    .marca--tenes { color: var(--acento); }
+    .tarjeta__link {
+      margin-top: 2px;
+      color: var(--texto);
+      font-size: 0.78rem;
+      text-decoration: none;
+      border-bottom: 1px solid var(--borde);
+      align-self: flex-start;
+    }
+    .tarjeta__link:hover { border-color: var(--acento); }
+    .pie {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 20px 40px;
+      color: var(--texto-suave);
+      font-size: 0.78rem;
+    }
+    .aviso {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 20px 20px;
+      color: var(--texto-suave);
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="cabecera">
+    <h1>Hoard</h1>
+    <p class="lema">Tus juegos gratis y tu biblioteca</p>
+    <p class="resumen" id="resumen">Cargando...</p>
+  </header>
+
+  <main class="grilla" id="lista" aria-live="polite"></main>
+  <p class="aviso" id="aviso" hidden></p>
+
+  <footer class="pie">
+    <p id="pie">Juegos gratis: Epic Games Store</p>
+  </footer>
+
+  <script type="module">
+    // Rodaja 1: del archivo de datos a la pantalla. Nada mas.
+    import { lista, resumen } from './src/vista-gratis.js';
+    import { cargarBiblioteca, titulosTenidos } from './src/biblioteca.js';
+
+    const contenedor = document.getElementById('lista');
+    const lineaResumen = document.getElementById('resumen');
+    const aviso = document.getElementById('aviso');
+    const pie = document.getElementById('pie');
+
+    function decir(mensaje) {
+      aviso.textContent = mensaje;
+      aviso.hidden = false;
+    }
+
+    async function arrancar() {
+      // Tu biblioteca: primero el dispositivo, despues data/library.json.
+      const biblioteca = await cargarBiblioteca({
+        almacen: (() => { try { return window.localStorage; } catch { return null; } })(),
+        buscar: window.fetch.bind(window),
+      });
+      const tenidos = titulosTenidos(biblioteca.items);
+
+      let datos = null;
+      try {
+        const respuesta = await fetch('data/gratis-rodaja1.json', { cache: 'no-store' });
+        if (respuesta.ok) datos = await respuesta.json();
+      } catch {
+        // cae en el aviso de abajo
+      }
+
+      if (!datos || !Array.isArray(datos.juegos) || !datos.juegos.length) {
+        contenedor.innerHTML = '';
+        lineaResumen.textContent = 'Sin datos';
+        decir('No encontre data/gratis-rodaja1.json. Corre: node scripts/actualizar-gratis.mjs');
+        return;
+      }
+
+      contenedor.innerHTML = lista(datos.juegos, { tenidos });
+      lineaResumen.textContent = resumen(datos.juegos, datos.generado);
+      pie.textContent = `Juegos gratis: Epic Games Store · ${datos.total} juegos`
+        + (biblioteca.origen === 'ninguna' ? ' · sin biblioteca cargada' : ` · biblioteca: ${biblioteca.origen}`);
+    }
+
+    arrancar();
+  </script>
+</body>
+</html>

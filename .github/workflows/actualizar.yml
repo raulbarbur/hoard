@@ -1,0 +1,47 @@
+name: Actualizar datos de Hoard
+
+# Corre una vez por día y sube los datos nuevos al repo.
+# 17:15 UTC = 14:15 en Argentina. Epic renueva los regalos a las 16:00 UTC,
+# así que esta hora agarra el cambio ya hecho.
+on:
+  schedule:
+    - cron: '15 17 * * *'
+  workflow_dispatch: {}   # también se puede correr a mano desde la pestaña Actions
+
+permissions:
+  contents: write
+
+jobs:
+  actualizar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Bajar el repo
+        uses: actions/checkout@v4
+
+      - name: Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Bajar los juegos gratis de Epic
+        run: node scripts/actualizar.mjs
+
+      # Suma la biblioteca de Steam al mismo data/library.json.
+      # Si faltan los secretos o la API falla, el script avisa y no toca nada.
+      - name: Sumar la biblioteca de Steam
+        env:
+          STEAM_API_KEY: ${{ secrets.STEAM_API_KEY }}
+          STEAM_ID: ${{ secrets.STEAM_ID }}
+        run: node scripts/steam-a-library.mjs
+
+      - name: Commit y push si hubo cambios
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/games.json data/games.js data/library.json data/library.js
+          if git diff --staged --quiet; then
+            echo "Sin cambios: los datos están iguales."
+          else
+            git commit -m "Actualizar datos de Hoard"
+            git push
+          fi

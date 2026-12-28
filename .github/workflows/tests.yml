@@ -1,0 +1,22 @@
+name: Tests
+
+# Corre los tests en cada push y en cada pull request.
+# No instala nada: el proyecto no tiene dependencias.
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Bajar el codigo
+        uses: actions/checkout@v4
+
+      - name: Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Tests
+        run: npm test

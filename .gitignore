@@ -1,0 +1,8 @@
+# El CSV crudo de Legendary no hace falta en el repo: con library.json alcanza.
+biblioteca.csv
+
+# Cache local del catálogo de Epic (se regenera solo).
+data/cache-epic.json
+
+# Basura del sistema
+.DS_Store

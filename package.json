@@ -1,0 +1,14 @@
+{
+  "name": "hoard",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Tus juegos gratis y tu biblioteca",
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "gratis": "node scripts/actualizar-gratis.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
