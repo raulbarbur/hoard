@@ -1,6 +1,6 @@
 // Generado por scripts/actualizar.mjs — no lo edites a mano.
 window.JUEGOS_EPIC = {
-  "actualizado": "2026-12-31T22:40:54.315Z",
+  "actualizado": "2027-01-01T22:46:21.266Z",
   "fuente": "https://store-site-backend-static.ak.epicgames.com/freeGamesPromotions?country=AR&locale=es-AR",
   "pais": "AR",
   "juegos": [
